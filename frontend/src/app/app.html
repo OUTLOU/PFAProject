@@ -1,0 +1,40 @@
+<div class="app-container">
+  <nav class="navbar" *ngIf="isAuthenticated()">
+    <div class="nav-content">
+      <ul class="nav-links">
+        <li>
+          <a routerLink="/dashboard" routerLinkActive="active">📊 Dashboard</a>
+        </li>
+        <li *ngIf="isAdmin()">
+          <a routerLink="/admin" routerLinkActive="active">👑 Admin</a>
+        </li>
+        <li>
+          <a routerLink="/microservices" routerLinkActive="active">⚙️ Microservices</a>
+        </li>
+        <li>
+          <a routerLink="/topology" routerLinkActive="active">🕸️ Topologie</a>
+        </li>
+        <li>
+          <a routerLink="/ai-analysis" routerLinkActive="active">🤖 IA & Analyse</a>
+        </li>
+        <li>
+          <a routerLink="/orchestration" routerLinkActive="active">🎛️ Orchestration</a>
+        </li>
+        <li>
+          <a routerLink="/logs" routerLinkActive="active">📋 Logs</a>
+        </li>
+        <li *ngIf="isAdmin()">
+          <a routerLink="/settings" routerLinkActive="active">⚙️ Configuration</a>
+        </li>
+        <li class="user-info">
+          <span>{{ currentUser?.firstName }} {{ currentUser?.lastName }}</span>
+          <button (click)="logout()" class="btn-logout">🚪 Déconnexion</button>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+<router-outlet />
+  </main>
+</div>

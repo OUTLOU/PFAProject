@@ -1,0 +1,115 @@
+<div class="ai-analysis-container fade-in">
+  <div class="header">
+    <div class="header-content">
+      <h1>
+        <span class="icon">🤖</span>
+        IA & Analyse Prédictive
+      </h1>
+      <p class="subtitle">Prédictions de charge et détection d'anomalies intelligentes</p>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="alert alert-error">
+    <span>⚠️</span>
+    <span>{{ error }}</span>
+  </div>
+
+  <div class="content-grid">
+    <!-- Section Prédiction -->
+    <div class="card prediction-card">
+      <h2>📊 Prédiction de Charge</h2>
+      
+      <div class="form-group">
+        <label>Microservice:</label>
+        <select [(ngModel)]="selectedMicroservice" class="form-control">
+          <option [ngValue]="null">Sélectionner un microservice</option>
+          <option *ngFor="let ms of microservices" [ngValue]="ms">{{ ms.name }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Type de métrique:</label>
+        <select [(ngModel)]="metricType" class="form-control">
+          <option value="CPU_USAGE">CPU Usage</option>
+          <option value="MEMORY_USAGE">Memory Usage</option>
+          <option value="REQUEST_COUNT">Request Count</option>
+          <option value="RESPONSE_TIME">Response Time</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Heures à prédire:</label>
+        <input type="number" [(ngModel)]="hoursAhead" min="1" max="24" class="form-control">
+      </div>
+
+      <button (click)="predictLoad()" class="btn btn-primary" [disabled]="!selectedMicroservice || predicting">
+        <span *ngIf="!predicting">🔮</span>
+        <span *ngIf="predicting" class="spinner-small"></span>
+        {{ predicting ? 'Prédiction en cours...' : 'Prédire la charge' }}
+      </button>
+
+      <div *ngIf="prediction" class="prediction-results">
+        <h3>Prédictions pour {{ prediction.microserviceName || selectedMicroservice?.name || 'microservice' }}</h3>
+        <div *ngIf="prediction.predictions && prediction.predictions.length > 0" class="prediction-chart">
+          <div *ngFor="let point of prediction.predictions" class="prediction-point">
+            <div class="point-time">{{ formatTimestamp(point.timestamp) | date:'HH:mm' }}</div>
+            <div class="point-value">{{ point.predictedValue | number:'1.1-1' }}</div>
+            <div class="point-confidence">
+              <div class="confidence-bar" [style.width.%]="(point.confidence || 0) * 100"></div>
+              <span>{{ ((point.confidence || 0) * 100) | number:'1.0-0' }}%</span>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="!prediction.predictions || prediction.predictions.length === 0" class="empty-state">
+          <p>Aucune prédiction disponible</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Anomalies -->
+    <div class="card anomalies-card">
+      <div class="card-header">
+        <h2>🚨 Anomalies Détectées</h2>
+        <button (click)="detectAnomalies()" class="btn btn-secondary" [disabled]="!selectedMicroservice || detecting">
+          <span *ngIf="!detecting">🔍</span>
+          <span *ngIf="detecting" class="spinner-small"></span>
+          {{ detecting ? 'Détection...' : 'Détecter' }}
+        </button>
+      </div>
+
+      <div *ngIf="loading" class="loading">
+        <div class="spinner"></div>
+        <p>Chargement des anomalies...</p>
+      </div>
+
+      <div *ngIf="!loading && anomalies.length === 0" class="empty-state">
+        <p>Aucune anomalie détectée</p>
+      </div>
+
+      <div *ngIf="!loading && anomalies.length > 0" class="anomalies-list">
+        <div *ngFor="let anomaly of anomalies" class="anomaly-item">
+          <div class="anomaly-header">
+            <span class="anomaly-type">{{ getTypeLabel(anomaly.type) }}</span>
+            <span class="anomaly-severity" [style.background-color]="getSeverityColor(anomaly.severity)">
+              {{ anomaly.severity }}
+            </span>
+          </div>
+          <div class="anomaly-message">{{ anomaly.message }}</div>
+          <div class="anomaly-details">
+            <span class="confidence-score">
+              Confiance: {{ (anomaly.confidenceScore || 0) * 100 | number:'1.0-0' }}%
+            </span>
+            <span *ngIf="anomaly.microserviceName" class="microservice-name">
+              Service: {{ anomaly.microserviceName }}
+            </span>
+          </div>
+          <div *ngIf="anomaly.details" class="anomaly-details-text">{{ anomaly.details }}</div>
+          <button (click)="resolveAlert(anomaly)" class="btn btn-sm btn-resolve" *ngIf="!anomaly.resolved">
+            ✓ Résoudre
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

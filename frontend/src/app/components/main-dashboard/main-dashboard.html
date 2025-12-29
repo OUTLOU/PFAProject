@@ -1,0 +1,168 @@
+<div class="main-dashboard-container">
+  <div class="dashboard-header">
+    <div class="header-content">
+      <h1>
+        <span class="icon">📊</span>
+        Tableau de Bord Principal
+      </h1>
+      <p class="subtitle">Vue d'ensemble de votre infrastructure de microservices</p>
+    </div>
+    <button (click)="loadData()" class="btn btn-refresh" [disabled]="loading">
+      <span *ngIf="!loading">🔄</span>
+      <span *ngIf="loading" class="spinner-small"></span>
+      {{ loading ? 'Actualisation...' : 'Actualiser' }}
+    </button>
+  </div>
+
+  <!-- Statistiques principales -->
+  <div class="stats-grid">
+    <div class="stat-card stat-primary">
+      <div class="stat-icon">⚙️</div>
+      <div class="stat-content">
+        <div class="stat-label">Services Totaux</div>
+        <div class="stat-value">{{ stats.totalServices }}</div>
+      </div>
+    </div>
+
+    <div class="stat-card stat-success">
+      <div class="stat-icon">✅</div>
+      <div class="stat-content">
+        <div class="stat-label">Services Actifs</div>
+        <div class="stat-value">{{ stats.servicesUp }}</div>
+        <div class="stat-percentage">{{ stats.totalServices > 0 ? ((stats.servicesUp / stats.totalServices) * 100 | number:'1.0-0') : 0 }}%</div>
+      </div>
+    </div>
+
+    <div class="stat-card stat-danger">
+      <div class="stat-icon">❌</div>
+      <div class="stat-content">
+        <div class="stat-label">Services Inactifs</div>
+        <div class="stat-value">{{ stats.servicesDown }}</div>
+      </div>
+    </div>
+
+    <div class="stat-card stat-warning">
+      <div class="stat-icon">🚨</div>
+      <div class="stat-content">
+        <div class="stat-label">Alertes Actives</div>
+        <div class="stat-value">{{ stats.totalAlerts }}</div>
+        <div class="stat-subvalue" *ngIf="stats.criticalAlerts > 0">
+          {{ stats.criticalAlerts }} critiques
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card stat-info">
+      <div class="stat-icon">💻</div>
+      <div class="stat-content">
+        <div class="stat-label">CPU Moyen</div>
+        <div class="stat-value">{{ stats.avgCpuUsage }}%</div>
+        <div class="stat-progress">
+          <div class="progress-bar" [style.width.%]="stats.avgCpuUsage"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card stat-info">
+      <div class="stat-icon">💾</div>
+      <div class="stat-content">
+        <div class="stat-label">Mémoire Moyenne</div>
+        <div class="stat-value">{{ stats.avgMemoryUsage }} MB</div>
+        <div class="stat-progress">
+          <div class="progress-bar" [style.width.%]="Math.min((stats.avgMemoryUsage / 2048) * 100, 100)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="dashboard-content">
+    <!-- Services récents -->
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2>🔄 Services</h2>
+        <a routerLink="/microservices" class="btn-link">Voir tout →</a>
+      </div>
+      <div class="services-list">
+        <div *ngFor="let ms of microservices.slice(0, 5)" class="service-item">
+          <div class="service-info">
+            <div class="service-name">{{ ms.name }}</div>
+            <div class="service-url">{{ ms.url }}</div>
+          </div>
+          <div class="service-status">
+            <span [class]="'status-badge ' + getStatusClass(ms.status)">
+              {{ getStatusIcon(ms.status) }} {{ ms.status }}
+            </span>
+          </div>
+          <div class="service-metrics">
+            <span class="metric">CPU: {{ ms.cpuUsage || 0 }}%</span>
+            <span class="metric">RAM: {{ ms.memoryUsage || 0 }}MB</span>
+          </div>
+        </div>
+        <div *ngIf="microservices.length === 0" class="empty-state">
+          <p>Aucun service configuré</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alertes récentes -->
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2>🚨 Alertes Récentes</h2>
+        <a routerLink="/ai-analysis" class="btn-link">Voir tout →</a>
+      </div>
+      <div class="alerts-list">
+        <div *ngFor="let alert of alerts.slice(0, 5)" [class]="'alert-item ' + getSeverityClass(alert.severity)">
+          <div class="alert-header">
+            <span class="alert-type">{{ alert.type }}</span>
+            <span [class]="'alert-severity ' + getSeverityClass(alert.severity)">
+              {{ alert.severity }}
+            </span>
+          </div>
+          <div class="alert-message">{{ alert.message }}</div>
+          <div class="alert-service" *ngIf="alert.microserviceName">
+            Service: {{ alert.microserviceName }}
+          </div>
+          <div class="alert-confidence" *ngIf="alert.confidenceScore">
+            Confiance: {{ (alert.confidenceScore * 100) | number:'1.0-0' }}%
+          </div>
+        </div>
+        <div *ngIf="alerts.length === 0" class="empty-state">
+          <p>Aucune alerte active</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions rapides -->
+  <div class="quick-actions">
+    <h2>⚡ Actions Rapides</h2>
+    <div class="actions-grid">
+      <a routerLink="/topology" class="action-card">
+        <div class="action-icon">🕸️</div>
+        <div class="action-label">Topologie</div>
+      </a>
+      <a routerLink="/microservices" class="action-card">
+        <div class="action-icon">⚙️</div>
+        <div class="action-label">Gérer Services</div>
+      </a>
+      <a routerLink="/ai-analysis" class="action-card">
+        <div class="action-icon">🤖</div>
+        <div class="action-label">IA & Analyse</div>
+      </a>
+      <a routerLink="/orchestration" class="action-card">
+        <div class="action-icon">🎛️</div>
+        <div class="action-label">Orchestration</div>
+      </a>
+      <a routerLink="/logs" class="action-card">
+        <div class="action-icon">📋</div>
+        <div class="action-label">Logs</div>
+      </a>
+      <a routerLink="/settings" class="action-card" *ngIf="true">
+        <div class="action-icon">⚙️</div>
+        <div class="action-label">Configuration</div>
+      </a>
+    </div>
+  </div>
+</div>
+

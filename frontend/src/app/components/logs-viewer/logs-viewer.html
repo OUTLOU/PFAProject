@@ -1,0 +1,114 @@
+<div class="logs-viewer-container fade-in">
+  <div class="header">
+    <div class="header-content">
+      <h1>
+        <span class="icon">📋</span>
+        Logs Centralisés
+      </h1>
+      <p class="subtitle">Visualisation et recherche dans les logs de tous les microservices</p>
+    </div>
+    <button 
+      (click)="toggleLiveMode()" 
+      [class]="'btn ' + (liveMode ? 'btn-danger' : 'btn-primary')"
+    >
+      <span>{{ liveMode ? '⏸️' : '▶️' }}</span>
+      {{ liveMode ? 'Arrêter le mode Live' : 'Mode Live' }}
+    </button>
+  </div>
+
+  <!-- Filtres -->
+  <div class="filters-card">
+    <div class="filters-grid">
+      <div class="filter-group">
+        <label>Microservice:</label>
+        <select [(ngModel)]="selectedMicroservice" (change)="onFilterChange()" class="form-control">
+          <option [value]="null">Tous les services</option>
+          <option *ngFor="let ms of microservices" [value]="ms.id">{{ ms.name }}</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Niveau de sévérité:</label>
+        <select [(ngModel)]="selectedLevel" (change)="onFilterChange()" class="form-control">
+          <option value="ALL">Tous les niveaux</option>
+          <option value="ERROR">ERROR</option>
+          <option value="WARN">WARN</option>
+          <option value="INFO">INFO</option>
+          <option value="DEBUG">DEBUG</option>
+          <option value="TRACE">TRACE</option>
+        </select>
+      </div>
+
+      <div class="filter-group search-group">
+        <label>Recherche:</label>
+        <input 
+          type="text" 
+          [(ngModel)]="searchTerm" 
+          placeholder="Rechercher dans les logs..."
+          class="form-control search-input"
+        >
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="alert alert-error">
+    <span>⚠️</span>
+    <span>{{ error }}</span>
+  </div>
+
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Chargement des logs...</p>
+  </div>
+
+  <!-- Liste des logs -->
+  <div *ngIf="!loading" class="logs-container">
+    <div *ngIf="filteredLogs().length === 0" class="empty-state">
+      <p>Aucun log trouvé</p>
+    </div>
+
+    <div *ngIf="filteredLogs().length > 0" class="logs-list">
+      <div *ngFor="let log of filteredLogs()" [class]="'log-entry ' + getLevelClass(log.level)">
+        <div class="log-header">
+          <span class="log-level">
+            {{ getLevelIcon(log.level) }} {{ log.level }}
+          </span>
+          <span class="log-time">{{ log.createdAt | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+        </div>
+        <div class="log-service" *ngIf="log.microserviceName">
+          <strong>Service:</strong> {{ log.microserviceName }}
+        </div>
+        <div class="log-message">{{ log.message }}</div>
+        <div class="log-source" *ngIf="log.source">
+          <strong>Source:</strong> {{ log.source }}
+        </div>
+        <div class="log-stacktrace" *ngIf="log.stackTrace">
+          <details>
+            <summary>Stack Trace</summary>
+            <pre>{{ log.stackTrace }}</pre>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="!liveMode && totalPages > 1" class="pagination">
+      <button 
+        (click)="onPageChange(page - 1)" 
+        [disabled]="page === 0"
+        class="btn btn-sm"
+      >
+        ← Précédent
+      </button>
+      <span class="page-info">Page {{ page + 1 }} / {{ totalPages }}</span>
+      <button 
+        (click)="onPageChange(page + 1)" 
+        [disabled]="page >= totalPages - 1"
+        class="btn btn-sm"
+      >
+        Suivant →
+      </button>
+    </div>
+  </div>
+</div>
+

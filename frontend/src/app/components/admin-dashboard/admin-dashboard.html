@@ -1,0 +1,108 @@
+<div class="admin-dashboard fade-in">
+  <div class="dashboard-header">
+    <div class="header-content">
+      <h1>
+        <span class="icon">👑</span>
+        Dashboard Administrateur
+      </h1>
+      <p class="welcome">Bienvenue, {{ currentUser?.firstName }} {{ currentUser?.lastName }}</p>
+    </div>
+    <div class="header-actions">
+      <button (click)="logout()" class="btn btn-secondary">
+        <span>🚪</span>
+        Déconnexion
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="stats" class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-content">
+        <h3>{{ stats.totalUsers }}</h3>
+        <p>Total Utilisateurs</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">👑</div>
+      <div class="stat-content">
+        <h3>{{ stats.adminCount }}</h3>
+        <p>Administrateurs</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">👤</div>
+      <div class="stat-content">
+        <h3>{{ stats.userCount }}</h3>
+        <p>Utilisateurs</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="users-section">
+    <div class="section-header">
+      <h2>Gestion des Utilisateurs</h2>
+      <div class="section-actions">
+        <button (click)="loadUsers()" class="btn btn-secondary">
+          <span>🔄</span>
+          Actualiser
+        </button>
+        <a routerLink="/admin/users/new" class="btn btn-primary">
+          <span>➕</span>
+          Nouvel Utilisateur
+        </a>
+      </div>
+    </div>
+
+    <div *ngIf="error" class="alert alert-error">
+      <span>⚠️</span>
+      <span>{{ error }}</span>
+    </div>
+
+    <div *ngIf="loading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Chargement...</p>
+    </div>
+
+    <div *ngIf="!loading && users.length === 0 && !error" class="empty-state">
+      <div class="empty-icon">👤</div>
+      <h3>Aucun utilisateur trouvé</h3>
+      <p>Il n'y a pas encore d'utilisateurs dans le système.</p>
+      <a routerLink="/admin/users/new" class="btn btn-primary">
+        <span>➕</span>
+        Créer le premier utilisateur
+      </a>
+    </div>
+
+    <div *ngIf="!loading && users.length > 0" class="users-grid">
+      <div *ngFor="let user of users" class="user-card">
+        <div class="user-card-header">
+          <div class="user-avatar">
+            {{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}
+          </div>
+          <div class="user-info">
+            <h3>{{ user.firstName }} {{ user.lastName }}</h3>
+            <p>{{ user.email }}</p>
+          </div>
+          <span [class]="'badge ' + (user.role === 'ADMIN' ? 'badge-admin' : 'badge-user')">
+            {{ user.role }}
+          </span>
+        </div>
+        <div class="user-card-body">
+          <div class="user-detail">
+            <span>📧</span>
+            <span>{{ user.email }}</span>
+          </div>
+          <div class="user-detail" *ngIf="user.phone">
+            <span>📱</span>
+            <span>{{ user.phone }}</span>
+          </div>
+        </div>
+        <div class="user-card-footer">
+          <a [routerLink]="['/admin/users', user.id, 'edit']" class="btn btn-edit">✏️ Modifier</a>
+          <button (click)="deleteUser(user.id)" class="btn btn-delete">🗑️ Supprimer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,169 @@
+<div class="orchestration-container fade-in">
+  <div class="header">
+    <div class="header-content">
+      <h1>
+        <span class="icon">🎛️</span>
+        Orchestration & Auto-scaling
+      </h1>
+      <p class="subtitle">Configurez les politiques d'orchestration automatique</p>
+    </div>
+    <button (click)="openRuleForm()" class="btn btn-primary">
+      <span class="btn-icon">➕</span>
+      Nouvelle Règle
+    </button>
+  </div>
+
+  <div *ngIf="error" class="alert alert-error">
+    <span>⚠️</span>
+    <span>{{ error }}</span>
+  </div>
+
+  <div class="content-grid">
+    <!-- Règles d'orchestration -->
+    <div class="card rules-card">
+      <h2>📋 Règles d'Orchestration</h2>
+
+      <div *ngIf="loading" class="loading">
+        <div class="spinner"></div>
+        <p>Chargement...</p>
+      </div>
+
+      <div *ngIf="!loading && rules.length === 0" class="empty-state">
+        <p>Aucune règle configurée</p>
+      </div>
+
+      <div *ngIf="!loading && rules.length > 0" class="rules-list">
+        <div *ngFor="let rule of rules" class="rule-item">
+          <div class="rule-header">
+            <h3>{{ rule.name }}</h3>
+            <span [class]="'badge ' + (rule.enabled ? 'badge-enabled' : 'badge-disabled')">
+              {{ rule.enabled ? 'Activée' : 'Désactivée' }}
+            </span>
+          </div>
+          <div class="rule-details">
+            <p><strong>Type:</strong> {{ rule.type }}</p>
+            <p><strong>Métrique:</strong> {{ rule.metricType }}</p>
+            <p><strong>Seuil:</strong> {{ rule.threshold }}</p>
+            <p><strong>Durée:</strong> {{ rule.durationMinutes }} minutes</p>
+            <p><strong>Action:</strong> {{ getActionLabel(rule.action) }}</p>
+            <p *ngIf="rule.microserviceName"><strong>Service:</strong> {{ rule.microserviceName }}</p>
+            <p *ngIf="rule.description">{{ rule.description }}</p>
+          </div>
+          <div class="rule-actions">
+            <button (click)="openRuleForm(rule)" class="btn btn-sm btn-edit">✏️ Modifier</button>
+            <button (click)="deleteRule(rule.id)" class="btn btn-sm btn-delete">🗑️ Supprimer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Historique -->
+    <div class="card history-card">
+      <h2>📜 Historique des Actions</h2>
+      <button (click)="loadHistory()" class="btn btn-sm btn-secondary">🔄 Actualiser</button>
+
+      <div *ngIf="history.length === 0" class="empty-state">
+        <p>Aucune action enregistrée</p>
+      </div>
+
+      <div *ngIf="history.length > 0" class="history-list">
+        <div *ngFor="let entry of history" class="history-item">
+          <div class="history-header">
+            <span class="history-action">{{ entry.action }}</span>
+            <span [class]="'status-badge ' + getStatusClass(entry.status)">
+              {{ entry.status }}
+            </span>
+          </div>
+          <div class="history-details">
+            <p><strong>Service:</strong> {{ entry.microserviceName }}</p>
+            <p><strong>Raison:</strong> {{ entry.reason }}</p>
+            <p *ngIf="entry.ruleName"><strong>Règle:</strong> {{ entry.ruleName }}</p>
+            <p *ngIf="entry.details">{{ entry.details }}</p>
+            <p class="history-time">{{ entry.createdAt | date:'dd/MM/yyyy HH:mm:ss' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulaire de règle -->
+  <div *ngIf="showRuleForm" class="modal-overlay" (click)="closeRuleForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingRule ? 'Modifier la Règle' : 'Nouvelle Règle' }}</h2>
+        <button (click)="closeRuleForm()" class="close-btn">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Nom de la règle *</label>
+          <input type="text" [(ngModel)]="ruleForm.name" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+          <label>Microservice</label>
+          <select [(ngModel)]="ruleForm.microserviceId" class="form-control">
+            <option [ngValue]="undefined">Tous les services</option>
+            <option *ngFor="let ms of microservices" [value]="ms.id">{{ ms.name }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Type de règle *</label>
+          <select [(ngModel)]="ruleForm.type" class="form-control">
+            <option value="AUTO_SCALE_UP">Auto-scaling (Augmentation)</option>
+            <option value="AUTO_SCALE_DOWN">Auto-scaling (Réduction)</option>
+            <option value="RESTART">Redémarrage</option>
+            <option value="ALERT">Alerte</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Type de métrique *</label>
+          <select [(ngModel)]="ruleForm.metricType" class="form-control">
+            <option value="CPU_USAGE">CPU Usage</option>
+            <option value="MEMORY_USAGE">Memory Usage</option>
+            <option value="REQUEST_COUNT">Request Count</option>
+            <option value="ERROR_RATE">Error Rate</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Seuil *</label>
+          <input type="number" [(ngModel)]="ruleForm.threshold" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+          <label>Durée (minutes) *</label>
+          <input type="number" [(ngModel)]="ruleForm.durationMinutes" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+          <label>Action *</label>
+          <select [(ngModel)]="ruleForm.action" class="form-control">
+            <option value="ADD_INSTANCE">Ajouter une instance</option>
+            <option value="REMOVE_INSTANCE">Retirer une instance</option>
+            <option value="RESTART_SERVICE">Redémarrer le service</option>
+            <option value="SEND_ALERT">Envoyer une alerte</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>
+            <input type="checkbox" [(ngModel)]="ruleForm.enabled">
+            Règle activée
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea [(ngModel)]="ruleForm.description" class="form-control" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button (click)="closeRuleForm()" class="btn btn-secondary">Annuler</button>
+        <button (click)="saveRule()" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+

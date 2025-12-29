@@ -1,0 +1,137 @@
+<div class="user-form-container fade-in">
+  <div class="header">
+    <div class="header-content">
+      <h1>
+        <span class="icon">{{ isEditMode ? '✏️' : '➕' }}</span>
+        {{ isEditMode ? 'Modifier l\'utilisateur' : 'Nouvel Utilisateur' }}
+      </h1>
+      <p class="subtitle">
+        {{ isEditMode ? 'Modifiez les informations de l\'utilisateur' : 'Remplissez le formulaire pour créer un nouvel utilisateur' }}
+      </p>
+    </div>
+    <a routerLink="/admin" class="btn btn-secondary">
+      <span class="btn-icon">←</span>
+      Retour
+    </a>
+  </div>
+
+  <div *ngIf="error" class="alert alert-error slide-in">
+    <span class="alert-icon">⚠️</span>
+    <span>{{ error }}</span>
+    <button class="alert-close" (click)="dismissError()">×</button>
+  </div>
+
+  <div *ngIf="loading && !userForm.dirty" class="loading-container">
+    <div class="spinner"></div>
+    <p>Chargement...</p>
+  </div>
+
+  <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="user-form" *ngIf="!loading || userForm.dirty">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="email" class="form-label">
+          <span class="label-icon">📧</span>
+          Email <span class="required">*</span>
+        </label>
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          class="form-control"
+          [class.invalid]="isFieldInvalid('email')"
+          placeholder="exemple@email.com"
+        />
+        <div *ngIf="isFieldInvalid('email')" class="error-message">
+          {{ getFieldError('email') }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="firstName" class="form-label">
+          <span class="label-icon">👤</span>
+          Prénom <span class="required">*</span>
+        </label>
+        <input
+          type="text"
+          id="firstName"
+          formControlName="firstName"
+          class="form-control"
+          [class.invalid]="isFieldInvalid('firstName')"
+          placeholder="John"
+        />
+        <div *ngIf="isFieldInvalid('firstName')" class="error-message">
+          {{ getFieldError('firstName') }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="lastName" class="form-label">
+          <span class="label-icon">👤</span>
+          Nom <span class="required">*</span>
+        </label>
+        <input
+          type="text"
+          id="lastName"
+          formControlName="lastName"
+          class="form-control"
+          [class.invalid]="isFieldInvalid('lastName')"
+          placeholder="Doe"
+        />
+        <div *ngIf="isFieldInvalid('lastName')" class="error-message">
+          {{ getFieldError('lastName') }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="phone" class="form-label">
+          <span class="label-icon">📱</span>
+          Téléphone
+        </label>
+        <input
+          type="tel"
+          id="phone"
+          formControlName="phone"
+          class="form-control"
+          [class.invalid]="isFieldInvalid('phone')"
+          placeholder="+33 1 23 45 67 89"
+        />
+        <div *ngIf="isFieldInvalid('phone')" class="error-message">
+          {{ getFieldError('phone') }}
+        </div>
+        <small class="form-hint">Format: +33 1 23 45 67 89 ou 0123456789</small>
+      </div>
+
+      <div class="form-group full-width">
+        <label for="role" class="form-label">
+          <span class="label-icon">🔐</span>
+          Rôle <span class="required">*</span>
+        </label>
+        <select
+          id="role"
+          formControlName="role"
+          class="form-control form-select"
+          [class.invalid]="isFieldInvalid('role')"
+        >
+          <option *ngFor="let role of userRoles" [value]="role">
+            {{ role === 'ADMIN' ? '👑 Administrateur' : '👤 Utilisateur' }}
+          </option>
+        </select>
+        <div *ngIf="isFieldInvalid('role')" class="error-message">
+          {{ getFieldError('role') }}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" [disabled]="userForm.invalid || loading" class="btn btn-primary">
+        <span *ngIf="!loading" class="btn-icon">{{ isEditMode ? '💾' : '➕' }}</span>
+        <span *ngIf="loading" class="spinner-small"></span>
+        {{ loading ? 'Traitement...' : (isEditMode ? 'Mettre à jour' : 'Créer') }}
+      </button>
+      <button type="button" (click)="cancel()" class="btn btn-secondary" [disabled]="loading">
+        <span class="btn-icon">✖️</span>
+        Annuler
+      </button>
+    </div>
+  </form>
+</div>

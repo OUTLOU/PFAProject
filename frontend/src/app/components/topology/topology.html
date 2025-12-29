@@ -1,0 +1,85 @@
+<div class="topology-container fade-in">
+  <div class="header">
+    <div class="header-content">
+      <h1>
+        <span class="icon">🕸️</span>
+        Topologie des Microservices
+      </h1>
+      <p class="subtitle">Visualisation interactive des dépendances entre services</p>
+    </div>
+    <button (click)="loadTopology()" class="btn btn-primary" [disabled]="loading">
+      <span *ngIf="!loading">🔄</span>
+      <span *ngIf="loading" class="spinner-small"></span>
+      {{ loading ? 'Chargement...' : 'Actualiser' }}
+    </button>
+  </div>
+
+  <div *ngIf="error" class="alert alert-error">
+    <span>⚠️</span>
+    <span>{{ error }}</span>
+  </div>
+
+  <div *ngIf="loading && !topology" class="loading-container">
+    <div class="spinner"></div>
+    <p>Chargement de la topologie...</p>
+  </div>
+
+  <div *ngIf="!loading && !topology && !error" class="empty-state">
+    <div class="empty-icon">🕸️</div>
+    <h2>Aucune topologie disponible</h2>
+    <p>Créez des microservices et leurs dépendances pour voir la topologie</p>
+    <button (click)="loadTopology()" class="btn btn-primary">
+      <span class="btn-icon">🔄</span>
+      Actualiser
+    </button>
+  </div>
+
+  <div class="topology-wrapper" *ngIf="!loading && topology">
+    <div class="cy-container" #cy></div>
+    
+    <!-- Panneau latéral avec détails -->
+    <div class="details-panel" *ngIf="selectedNode">
+      <div class="panel-header">
+        <h2>{{ selectedNode.name }}</h2>
+        <button (click)="closeDetails()" class="close-btn">×</button>
+      </div>
+      <div class="panel-content">
+        <div class="info-section">
+          <h3>Statut</h3>
+          <div class="status-badge" [style.background-color]="getStatusColor(selectedNode.status)">
+            {{ selectedNode.status }}
+          </div>
+        </div>
+        
+        <div class="info-section">
+          <h3>URL</h3>
+          <p class="info-value">{{ selectedNode.url }}</p>
+        </div>
+        
+        <div class="info-section">
+          <h3>Métriques</h3>
+          <div class="metrics">
+            <div class="metric">
+              <span class="metric-label">CPU:</span>
+              <span class="metric-value">{{ selectedNode.cpuUsage || 0 }}%</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Mémoire:</span>
+              <span class="metric-value">{{ selectedNode.memoryUsage || 0 }} MB</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="info-section" *ngIf="selectedNode.dependencies && selectedNode.dependencies.length > 0">
+          <h3>Dépendances</h3>
+          <ul class="dependencies-list">
+            <li *ngFor="let depId of selectedNode.dependencies">
+              Service #{{ depId }}
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

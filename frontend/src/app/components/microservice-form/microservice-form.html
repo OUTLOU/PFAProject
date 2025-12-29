@@ -1,0 +1,108 @@
+<div class="microservice-form-container fade-in">
+  <div class="header">
+    <div class="header-content">
+      <h1>
+        <span class="icon">{{ isEditMode ? '✏️' : '➕' }}</span>
+        {{ isEditMode ? 'Modifier le Microservice' : 'Nouveau Microservice' }}
+      </h1>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="alert alert-error slide-in">
+    <span class="alert-icon">⚠️</span>
+    <span class="alert-message">{{ error }}</span>
+    <button class="alert-close" (click)="dismissError()" aria-label="Fermer">×</button>
+  </div>
+
+  <form [formGroup]="microserviceForm" (ngSubmit)="onSubmit()" class="form-card">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Nom *</label>
+        <input 
+          type="text" 
+          formControlName="name" 
+          class="form-control" 
+          required
+          [class.invalid]="microserviceForm.get('name')?.invalid && microserviceForm.get('name')?.touched"
+          placeholder="Ex: payment-service"
+        >
+        <div *ngIf="microserviceForm.get('name')?.invalid && microserviceForm.get('name')?.touched" class="error-message">
+          Le nom est requis (minimum 2 caractères)
+        </div>
+        <small class="form-hint" *ngIf="microserviceForm.get('name')?.value && !isEditMode">
+          💡 Vérifiez que ce nom n'existe pas déjà dans la liste des microservices
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label>URL *</label>
+        <input type="url" formControlName="url" class="form-control" required>
+        <div *ngIf="microserviceForm.get('url')?.invalid && microserviceForm.get('url')?.touched" class="error-message">
+          L'URL est requise
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Version</label>
+        <input type="text" formControlName="version" class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label>Statut</label>
+        <select formControlName="status" class="form-control">
+          <option value="UP">UP ✅</option>
+          <option value="DOWN">DOWN ❌</option>
+          <option value="WARN">WARN ⚠️</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>CPU Usage (%)</label>
+        <input type="number" formControlName="cpuUsage" class="form-control" min="0" max="100">
+      </div>
+
+      <div class="form-group">
+        <label>Memory Usage (MB)</label>
+        <input type="number" formControlName="memoryUsage" class="form-control" min="0">
+      </div>
+
+      <div class="form-group">
+        <label>Nombre d'instances</label>
+        <input type="number" formControlName="instanceCount" class="form-control" min="1">
+      </div>
+
+      <div class="form-group full-width">
+        <label>Description</label>
+        <textarea formControlName="description" class="form-control" rows="3"></textarea>
+      </div>
+
+      <div class="form-group full-width">
+        <label>Dépendances</label>
+        <div class="dependencies-list">
+          <div *ngFor="let ms of microservices" class="dependency-item">
+            <label>
+              <input 
+                type="checkbox" 
+                [checked]="isDependencySelected(ms.id!)"
+                (change)="toggleDependency(ms.id!)"
+                [disabled]="isEditMode && ms.id === microserviceId"
+              >
+              <span>{{ ms.name }}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" [disabled]="microserviceForm.invalid || loading" class="btn btn-primary">
+        <span *ngIf="!loading">{{ isEditMode ? '💾 Enregistrer' : '➕ Créer' }}</span>
+        <span *ngIf="loading" class="spinner-small"></span>
+      </button>
+      <button type="button" (click)="cancel()" class="btn btn-secondary" [disabled]="loading">
+        Annuler
+      </button>
+    </div>
+  </form>
+</div>
+

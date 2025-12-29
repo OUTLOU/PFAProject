@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test API</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        .result { margin-top: 20px; padding: 10px; background: #f5f5f5; border-radius: 5px; }
+        .success { background: #d4edda; }
+        .error { background: #f8d7da; }
+    </style>
+</head>
+<body>
+    <h1>Test API Backend</h1>
+    <button onclick="testHealth()">Test Health</button>
+    <button onclick="testCreateUser()">Test Create User</button>
+    <button onclick="testGetUsers()">Test Get Users</button>
+    <div id="result" class="result" style="display:none;"></div>
+
+    <script>
+        const API_URL = 'http://localhost:8080/api/users';
+        
+        function showResult(message, isError = false) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result ' + (isError ? 'error' : 'success');
+            resultDiv.innerHTML = '<pre>' + JSON.stringify(message, null, 2) + '</pre>';
+        }
+
+        async function testHealth() {
+            try {
+                const response = await fetch('http://localhost:8080/api/users/health');
+                const data = await response.json();
+                showResult(data, !response.ok);
+            } catch (error) {
+                showResult({ error: error.message }, true);
+            }
+        }
+
+        async function testCreateUser() {
+            const userData = {
+                email: 'test' + Date.now() + '@example.com',
+                firstName: 'Test',
+                lastName: 'User',
+                phone: '0600000000',
+                role: 'USER'
+            };
+
+            try {
+                console.log('Envoi:', userData);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                });
+                
+                console.log('Status:', response.status);
+                console.log('Headers:', [...response.headers.entries()]);
+                
+                const data = await response.json();
+                showResult({ status: response.status, data }, !response.ok);
+            } catch (error) {
+                showResult({ error: error.message, stack: error.stack }, true);
+            }
+        }
+
+        async function testGetUsers() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                showResult(data, !response.ok);
+            } catch (error) {
+                showResult({ error: error.message }, true);
+            }
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,83 @@
+<div class="settings-container fade-in">
+  <div class="header">
+    <div class="header-content">
+      <h1>
+        <span class="icon">⚙️</span>
+        Configuration & Sécurité
+      </h1>
+      <p class="subtitle">Gérez les utilisateurs, les rôles et les paramètres système</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button 
+      (click)="setTab('users')" 
+      [class.active]="activeTab === 'users'"
+      class="tab-btn"
+    >
+      👥 Utilisateurs & Rôles
+    </button>
+    <button 
+      (click)="setTab('system')" 
+      [class.active]="activeTab === 'system'"
+      class="tab-btn"
+    >
+      🔧 Paramètres Système
+    </button>
+  </div>
+
+  <div class="tab-content">
+    <div *ngIf="activeTab === 'users'" class="tab-panel">
+      <div class="panel-header">
+        <h2>Gestion des Utilisateurs</h2>
+        <a routerLink="/admin/users/new" class="btn btn-primary">
+          <span>➕</span>
+          Nouvel Utilisateur
+        </a>
+      </div>
+      <app-user-list></app-user-list>
+    </div>
+
+    <div *ngIf="activeTab === 'system'" class="tab-panel">
+      <div class="settings-card">
+        <h2>Paramètres Système</h2>
+        
+        <div class="setting-group">
+          <h3>Seuils d'Alerte Globaux</h3>
+          <div class="setting-item">
+            <label>CPU Usage Maximum (%)</label>
+            <input type="number" value="80" class="form-control" min="0" max="100">
+            <small>Seuil d'alerte pour l'utilisation CPU</small>
+          </div>
+          <div class="setting-item">
+            <label>Memory Usage Maximum (MB)</label>
+            <input type="number" value="2048" class="form-control" min="0">
+            <small>Seuil d'alerte pour l'utilisation mémoire</small>
+          </div>
+          <div class="setting-item">
+            <label>Taux d'Erreur Maximum (%)</label>
+            <input type="number" value="5" class="form-control" min="0" max="100">
+            <small>Seuil d'alerte pour le taux d'erreur</small>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h3>Clés d'API</h3>
+          <div class="setting-item">
+            <label>API Key</label>
+            <div class="api-key-display">
+              <code>sk-****************************</code>
+              <button class="btn btn-sm">🔄 Régénérer</button>
+            </div>
+            <small>Clé d'API pour l'accès programmatique</small>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary">💾 Enregistrer les Paramètres</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

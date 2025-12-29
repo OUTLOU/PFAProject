@@ -1,0 +1,94 @@
+<div class="microservice-dashboard-container fade-in">
+  <div class="header">
+    <div class="header-content">
+      <h1>
+        <span class="icon">⚙️</span>
+        Gestion des Microservices
+      </h1>
+      <p class="subtitle">Gérez et surveillez tous vos microservices</p>
+    </div>
+    <a routerLink="/microservices/new" class="btn btn-primary">
+      <span class="btn-icon">➕</span>
+      Ajouter un Microservice
+    </a>
+  </div>
+
+  <div *ngIf="error" class="alert alert-error">
+    <span>⚠️</span>
+    <span>{{ error }}</span>
+  </div>
+
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Chargement des microservices...</p>
+  </div>
+
+  <div *ngIf="!loading && microservices.length > 0" class="table-container">
+    <table class="microservices-table">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>URL</th>
+          <th>Version</th>
+          <th>Statut</th>
+          <th>CPU</th>
+          <th>Mémoire</th>
+          <th>Instances</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let ms of microservices" class="table-row">
+          <td class="name-cell">{{ ms.name }}</td>
+          <td class="url-cell">{{ ms.url }}</td>
+          <td>{{ ms.version || 'N/A' }}</td>
+          <td>
+            <span [class]="'status-badge ' + getStatusClass(ms.status)">
+              {{ getStatusIcon(ms.status) }} {{ ms.status }}
+            </span>
+          </td>
+          <td>{{ ms.cpuUsage || 0 }}%</td>
+          <td>{{ ms.memoryUsage || 0 }} MB</td>
+          <td>{{ ms.instanceCount || 1 }}</td>
+          <td class="actions-cell">
+            <button 
+              (click)="restartMicroservice(ms.id)" 
+              class="btn btn-sm btn-restart"
+              [disabled]="actionInProgress === ms.id"
+              title="Redémarrer"
+            >
+              <span *ngIf="actionInProgress !== ms.id">🔄</span>
+              <span *ngIf="actionInProgress === ms.id" class="spinner-small"></span>
+            </button>
+            <button 
+              (click)="stopMicroservice(ms.id)" 
+              class="btn btn-sm btn-stop"
+              [disabled]="actionInProgress === ms.id"
+              title="Arrêter"
+            >
+              ⏹️
+            </button>
+            <button 
+              (click)="deleteMicroservice(ms.id)" 
+              class="btn btn-sm btn-delete"
+              title="Supprimer"
+            >
+              🗑️
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!loading && microservices.length === 0" class="empty-state">
+    <div class="empty-icon">📦</div>
+    <h2>Aucun microservice</h2>
+    <p>Commencez par ajouter votre premier microservice</p>
+    <a routerLink="/microservices/new" class="btn btn-primary">
+      <span class="btn-icon">➕</span>
+      Ajouter un microservice
+    </a>
+  </div>
+</div>
+

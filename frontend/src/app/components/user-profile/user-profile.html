@@ -1,0 +1,211 @@
+<div class="user-profile-container fade-in">
+  <div class="header">
+    <div class="header-content">
+      <h1>
+        <span class="icon">⚙️</span>
+        Mon Profil
+      </h1>
+      <p class="subtitle">Modifiez vos informations personnelles</p>
+    </div>
+    <a routerLink="/user" class="btn btn-secondary">
+      <span>←</span>
+      Retour
+    </a>
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">
+    <span>✅</span>
+    <span>{{ successMessage }}</span>
+  </div>
+
+  <div *ngIf="error" class="alert alert-error">
+    <span>⚠️</span>
+    <span>{{ error }}</span>
+  </div>
+
+  <div *ngIf="loading && !profileForm.dirty" class="loading-container">
+    <div class="spinner"></div>
+    <p>Chargement...</p>
+  </div>
+
+  <div *ngIf="currentUser" class="profile-info">
+    <div class="info-section">
+      <h3>Informations de compte</h3>
+      <div class="info-item">
+        <span class="info-label">Email:</span>
+        <span class="info-value">{{ currentUser.email }}</span>
+        <span class="info-note">(Non modifiable)</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Rôle:</span>
+        <span [class]="'badge ' + (currentUser.role === 'ADMIN' ? 'badge-admin' : 'badge-user')">
+          {{ currentUser.role }}
+        </span>
+      </div>
+      <div class="info-item" *ngIf="currentUser.id">
+        <span class="info-label">ID:</span>
+        <span class="info-value">#{{ currentUser.id }}</span>
+      </div>
+    </div>
+  </div>
+
+  <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="profile-form" *ngIf="!loading || profileForm.dirty">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="firstName" class="form-label">
+          <span class="label-icon">👤</span>
+          Prénom <span class="required">*</span>
+        </label>
+        <input
+          type="text"
+          id="firstName"
+          formControlName="firstName"
+          class="form-control"
+          [class.invalid]="isFieldInvalid('firstName')"
+        />
+        <div *ngIf="isFieldInvalid('firstName')" class="error-message">
+          {{ getFieldError('firstName') }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="lastName" class="form-label">
+          <span class="label-icon">👤</span>
+          Nom <span class="required">*</span>
+        </label>
+        <input
+          type="text"
+          id="lastName"
+          formControlName="lastName"
+          class="form-control"
+          [class.invalid]="isFieldInvalid('lastName')"
+        />
+        <div *ngIf="isFieldInvalid('lastName')" class="error-message">
+          {{ getFieldError('lastName') }}
+        </div>
+      </div>
+
+      <div class="form-group full-width">
+        <label for="phone" class="form-label">
+          <span class="label-icon">📱</span>
+          Téléphone
+        </label>
+        <input
+          type="tel"
+          id="phone"
+          formControlName="phone"
+          class="form-control"
+          [class.invalid]="isFieldInvalid('phone')"
+          placeholder="+33 1 23 45 67 89"
+        />
+        <div *ngIf="isFieldInvalid('phone')" class="error-message">
+          {{ getFieldError('phone') }}
+        </div>
+        <small class="form-hint">Format: +33 1 23 45 67 89 ou 0123456789</small>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" [disabled]="profileForm.invalid || loading" class="btn btn-primary">
+        <span *ngIf="!loading">💾</span>
+        <span *ngIf="loading" class="spinner-small"></span>
+        {{ loading ? 'Enregistrement...' : 'Enregistrer les modifications' }}
+      </button>
+      <button type="button" (click)="cancel()" class="btn btn-secondary" [disabled]="loading">
+        <span>✖️</span>
+        Annuler
+      </button>
+    </div>
+  </form>
+
+  <!-- Change Password Section -->
+  <div class="password-section">
+    <div class="section-header">
+      <h2>
+        <span class="icon">🔒</span>
+        Changer le mot de passe
+      </h2>
+      <button (click)="togglePasswordForm()" class="btn btn-secondary">
+        {{ showPasswordForm ? '✕ Annuler' : '🔓 Modifier le mot de passe' }}
+      </button>
+    </div>
+
+    <div *ngIf="passwordSuccess" class="alert alert-success">
+      <span>✅</span>
+      <span>{{ passwordSuccess }}</span>
+    </div>
+
+    <div *ngIf="passwordError" class="alert alert-error">
+      <span>⚠️</span>
+      <span>{{ passwordError }}</span>
+    </div>
+
+    <form *ngIf="showPasswordForm" [formGroup]="passwordForm" (ngSubmit)="onChangePassword()" class="password-form">
+      <div class="form-grid">
+        <div class="form-group full-width">
+          <label for="oldPassword" class="form-label">
+            <span class="label-icon">🔑</span>
+            Ancien mot de passe <span class="required">*</span>
+          </label>
+          <input
+            type="password"
+            id="oldPassword"
+            formControlName="oldPassword"
+            class="form-control"
+            [class.invalid]="isPasswordFieldInvalid('oldPassword')"
+          />
+          <div *ngIf="isPasswordFieldInvalid('oldPassword')" class="error-message">
+            {{ getPasswordFieldError('oldPassword') }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="newPassword" class="form-label">
+            <span class="label-icon">🔐</span>
+            Nouveau mot de passe <span class="required">*</span>
+          </label>
+          <input
+            type="password"
+            id="newPassword"
+            formControlName="newPassword"
+            class="form-control"
+            [class.invalid]="isPasswordFieldInvalid('newPassword')"
+          />
+          <div *ngIf="isPasswordFieldInvalid('newPassword')" class="error-message">
+            {{ getPasswordFieldError('newPassword') }}
+          </div>
+          <small class="form-hint">Minimum 6 caractères</small>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword" class="form-label">
+            <span class="label-icon">🔐</span>
+            Confirmer le mot de passe <span class="required">*</span>
+          </label>
+          <input
+            type="password"
+            id="confirmPassword"
+            formControlName="confirmPassword"
+            class="form-control"
+            [class.invalid]="isPasswordFieldInvalid('confirmPassword')"
+          />
+          <div *ngIf="isPasswordFieldInvalid('confirmPassword')" class="error-message">
+            {{ getPasswordFieldError('confirmPassword') }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="passwordForm.invalid || changingPassword" class="btn btn-primary">
+          <span *ngIf="!changingPassword">💾</span>
+          <span *ngIf="changingPassword" class="spinner-small"></span>
+          {{ changingPassword ? 'Modification...' : 'Modifier le mot de passe' }}
+        </button>
+        <button type="button" (click)="togglePasswordForm()" class="btn btn-secondary" [disabled]="changingPassword">
+          <span>✖️</span>
+          Annuler
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

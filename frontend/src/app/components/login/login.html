@@ -1,0 +1,63 @@
+<div class="login-container fade-in">
+  <div class="login-card">
+    <div class="login-header">
+      <h1>🔐 Connexion</h1>
+      <p>Connectez-vous à votre compte</p>
+    </div>
+
+    <div *ngIf="error" class="alert alert-error">
+      <span>⚠️</span>
+      <span>{{ error }}</span>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <div class="form-group">
+        <label for="email">
+          <span class="label-icon">📧</span>
+          Email <span class="required">*</span>
+        </label>
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          class="form-control"
+          [class.invalid]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
+          placeholder="admin@admin.com"
+        />
+        <div *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched" class="error-message">
+          Email invalide
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">
+          <span class="label-icon">🔒</span>
+          Mot de passe <span class="required">*</span>
+        </label>
+        <input
+          type="password"
+          id="password"
+          formControlName="password"
+          class="form-control"
+          [class.invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+          placeholder="••••••••"
+        />
+        <div *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" class="error-message">
+          Le mot de passe est requis
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="loginForm.invalid || loading"
+        class="btn btn-primary btn-block"
+      >
+        <span *ngIf="!loading">🚀</span>
+        <span *ngIf="loading" class="spinner-small"></span>
+        {{ loading ? 'Connexion...' : 'Se connecter' }}
+      </button>
+    </form>
+
+
+  </div>
+</div>
